@@ -1,0 +1,82 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Activity History - Purvi Health{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4 align-items-center">
+        <div class="col">
+            <h1 class="fw-bold mb-1">Health Log History</h1>
+            <p class="text-muted">Review all of your recorded health parameters over time</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'log_activity' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Log Activity
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            {% if logs %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Date</th>
+                                <th>Weight (kg)</th>
+                                <th>Water Intake (ml)</th>
+                                <th>Sleep (hours)</th>
+                                <th>Steps</th>
+                                <th class="pe-4 text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                                <tr>
+                                    <td class="ps-4 fw-medium text-teal">{{ log.date|date:"d M Y (l)" }}</td>
+                                    <td>
+                                        {% if log.weight %}
+                                            {{ log.weight }} kg
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-droplet text-info me-1"></i> {{ log.water_intake }} ml
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-moon-stars text-primary me-1"></i> {{ log.sleep_duration }} hrs
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-walking text-success me-1"></i> {{ log.steps|default:"0" }}
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <!-- Since we update by editing today or editing the specific log, we can allow logging/editing. 
+                                             But to keep views simple, logging redirects to the forms for that date if we enhance it. 
+                                             For now, let's keep it simple or allow quick log update. -->
+                                        {% if log.date == today %}
+                                            <a href="{% url 'log_activity' %}" class="btn btn-sm btn-outline-primary rounded-pill">
+                                                Edit Today
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted fs-7">Locked</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                    <h5 class="fw-semibold mt-3">No activity logs recorded yet</h5>
+                    <p class="text-muted">Start tracking by logging today's parameters!</p>
+                    <a href="{% url 'log_activity' %}" class="btn btn-primary mt-2">Log First Activity</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

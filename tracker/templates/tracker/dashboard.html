@@ -1,0 +1,308 @@
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Purvi Health{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Welcome Header -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h1 class="fw-bold mb-1">Hello, {{ user.username }}!</h1>
+            <p class="text-muted">Here's your health summary for today, <strong>{{ today|date:"l, d F Y" }}</strong>.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{% url 'log_activity' %}" class="btn btn-primary">
+                <i class="bi bi-pencil-square me-1"></i> Log Today's Activity
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Water Intake Card -->
+        <div class="col-md-3">
+            <div class="card h-100 border-start border-4 border-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="text-muted text-uppercase fs-7 fw-semibold">Water Intake</span>
+                            <h3 class="fw-bold text-teal mt-1 mb-0">{{ today_log.water_intake }} <small class="fs-6 text-muted">/ {{ profile.water_goal }} ml</small></h3>
+                        </div>
+                        <span class="badge bg-info-subtle text-info p-2 rounded-circle">
+                            <i class="bi bi-droplet-fill fs-5"></i>
+                        </span>
+                    </div>
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-info" role="progressbar" style="width: {{ water_pct }}%;" aria-valuenow="{{ water_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fs-7 text-muted">{{ water_pct }}% of daily goal</span>
+                        <form action="{% url 'log_quick_water' %}" method="POST" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="amount" value="250">
+                            <button type="submit" class="btn btn-sm btn-outline-info rounded-pill px-3 py-1 fs-7">
+                                + 250ml
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sleep Card -->
+        <div class="col-md-3">
+            <div class="card h-100 border-start border-4 border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="text-muted text-uppercase fs-7 fw-semibold">Sleep Duration</span>
+                            <h3 class="fw-bold text-teal mt-1 mb-0">{{ today_log.sleep_duration }} <small class="fs-6 text-muted">/ {{ profile.sleep_goal }} hrs</small></h3>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary p-2 rounded-circle">
+                            <i class="bi bi-moon-stars-fill fs-5"></i>
+                        </span>
+                    </div>
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: {{ sleep_pct }}%;" aria-valuenow="{{ sleep_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <span class="fs-7 text-muted">{{ sleep_pct }}% of daily goal</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Steps Card -->
+        <div class="col-md-3">
+            <div class="card h-100 border-start border-4 border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="text-muted text-uppercase fs-7 fw-semibold">Steps Counter</span>
+                            <h3 class="fw-bold text-teal mt-1 mb-0">{{ today_log.steps }} <small class="fs-6 text-muted">/ {{ profile.step_goal }} steps</small></h3>
+                        </div>
+                        <span class="badge bg-success-subtle text-success p-2 rounded-circle">
+                            <i class="bi bi-walking fs-5"></i>
+                        </span>
+                    </div>
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ steps_pct }}%;" aria-valuenow="{{ steps_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fs-7 text-muted">{{ steps_pct }}% of daily goal</span>
+                        <form action="{% url 'log_quick_steps' %}" method="POST" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="steps" value="1000">
+                            <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fs-7">
+                                + 1,000 steps
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BMI Card -->
+        <div class="col-md-3">
+            <div class="card h-100 border-start border-4 border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="text-muted text-uppercase fs-7 fw-semibold">Body Mass Index (BMI)</span>
+                            <h3 class="fw-bold text-teal mt-1 mb-0">
+                                {% if profile.bmi %}
+                                    {{ profile.bmi }}
+                                {% else %}
+                                    <span class="text-muted fs-5">Log weight</span>
+                                {% endif %}
+                            </h3>
+                        </div>
+                        <span class="badge bg-warning-subtle text-warning p-2 rounded-circle">
+                            <i class="bi bi-speedometer fs-5"></i>
+                        </span>
+                    </div>
+                    <div>
+                        <span class="fs-7 text-muted">Status: </span>
+                        {% if profile.bmi %}
+                            {% if profile.bmi_status == 'Normal weight' %}
+                                <span class="badge bg-success">{{ profile.bmi_status }}</span>
+                            {% elif profile.bmi_status == 'Underweight' %}
+                                <span class="badge bg-info text-dark">{{ profile.bmi_status }}</span>
+                            {% elif profile.bmi_status == 'Overweight' %}
+                                <span class="badge bg-warning text-dark">{{ profile.bmi_status }}</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ profile.bmi_status }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge bg-secondary">N/A</span>
+                        {% endif %}
+                    </div>
+                    <div class="mt-3">
+                        <span class="fs-7 text-muted d-block">Current Height: {{ profile.height }} cm</span>
+                        <span class="fs-7 text-muted">Latest Weight: 
+                            {% if today_log.weight %}
+                                {{ today_log.weight }} kg
+                            {% else %}
+                                None
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-4 mb-4">
+        <!-- Steps Chart -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-activity text-success me-2"></i>Weekly Steps & Water Progress</span>
+                </div>
+                <div class="card-body">
+                    <canvas id="stepsWaterChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weight & Sleep Chart -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-moon-stars text-primary me-2"></i>Weekly Weight & Sleep Trends</span>
+                </div>
+                <div class="card-body">
+                    <canvas id="weightSleepChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Parse context variables
+    const labels = {{ chart_dates|safe }};
+    const stepsData = {{ chart_steps|safe }};
+    const waterData = {{ chart_water|safe }};
+    const weightData = {{ chart_weights|safe }};
+    const sleepData = {{ chart_sleep|safe }};
+
+    // Steps & Water Chart (Bar + Line combination)
+    const ctxStepsWater = document.getElementById('stepsWaterChart').getContext('2d');
+    new Chart(ctxStepsWater, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Steps Walked',
+                    data: stepsData,
+                    backgroundColor: 'rgba(20, 184, 166, 0.65)',
+                    borderColor: 'rgb(20, 184, 166)',
+                    borderWidth: 1,
+                    yAxisID: 'ySteps'
+                },
+                {
+                    label: 'Water Intake (ml)',
+                    data: waterData,
+                    type: 'line',
+                    borderColor: 'rgb(14, 165, 233)',
+                    backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                    tension: 0.3,
+                    fill: true,
+                    yAxisID: 'yWater'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                ySteps: {
+                    type: 'linear',
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Steps'
+                    },
+                    grid: {
+                        drawOnChartArea: true
+                    }
+                },
+                yWater: {
+                    type: 'linear',
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Water (ml)'
+                    },
+                    grid: {
+                        drawOnChartArea: false // prevent grid lines from overlapping
+                    }
+                }
+            }
+        }
+    });
+
+    // Weight & Sleep Chart (Dual Line Chart)
+    const ctxWeightSleep = document.getElementById('weightSleepChart').getContext('2d');
+    new Chart(ctxWeightSleep, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Weight (kg)',
+                    data: weightData,
+                    borderColor: 'rgb(245, 158, 11)',
+                    backgroundColor: 'transparent',
+                    tension: 0.2,
+                    borderWidth: 3,
+                    pointBackgroundColor: 'rgb(245, 158, 11)',
+                    yAxisID: 'yWeight'
+                },
+                {
+                    label: 'Sleep Duration (hrs)',
+                    data: sleepData,
+                    borderColor: 'rgb(79, 70, 229)',
+                    backgroundColor: 'transparent',
+                    tension: 0.3,
+                    borderWidth: 3,
+                    pointBackgroundColor: 'rgb(79, 70, 229)',
+                    yAxisID: 'ySleep'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                yWeight: {
+                    type: 'linear',
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Weight (kg)'
+                    },
+                    grid: {
+                        drawOnChartArea: true
+                    }
+                },
+                ySleep: {
+                    type: 'linear',
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Sleep (hours)'
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

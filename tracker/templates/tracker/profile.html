@@ -1,0 +1,107 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}My Profile & Goals - Purvi Health{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h1 class="fw-bold mb-4">Profile & Settings</h1>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-teal text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-gear-fill me-2"></i>Edit Profile & Goals</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <h5 class="fw-semibold text-teal mb-3 pb-2 border-bottom">Personal Information</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="id_first_name" class="form-label fw-medium">First Name</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                    <div class="text-danger fs-7">{{ form.first_name.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_last_name" class="form-label fw-medium">Last Name</label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                    <div class="text-danger fs-7">{{ form.last_name.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <label for="id_email" class="form-label fw-medium">Email Address</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="text-danger fs-7">{{ form.email.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="id_gender" class="form-label fw-medium">Gender</label>
+                                {{ form.gender }}
+                                {% if form.gender.errors %}
+                                    <div class="text-danger fs-7">{{ form.gender.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_height" class="form-label fw-medium">Height (cm)</label>
+                                {{ form.height }}
+                                {% if form.height.errors %}
+                                    <div class="text-danger fs-7">{{ form.height.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_birth_date" class="form-label fw-medium">Birth Date</label>
+                                {{ form.birth_date }}
+                                {% if form.birth_date.errors %}
+                                    <div class="text-danger fs-7">{{ form.birth_date.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <h5 class="fw-semibold text-teal mb-3 pb-2 border-bottom">Daily Health Targets</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="id_water_goal" class="form-label fw-medium">Water Goal (ml)</label>
+                                {{ form.water_goal }}
+                                {% if form.water_goal.errors %}
+                                    <div class="text-danger fs-7">{{ form.water_goal.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_step_goal" class="form-label fw-medium">Steps Goal</label>
+                                {{ form.step_goal }}
+                                {% if form.step_goal.errors %}
+                                    <div class="text-danger fs-7">{{ form.step_goal.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_sleep_goal" class="form-label fw-medium">Sleep Goal (hours)</label>
+                                {{ form.sleep_goal }}
+                                {% if form.sleep_goal.errors %}
+                                    <div class="text-danger fs-7">{{ form.sleep_goal.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_weight_goal" class="form-label fw-medium">Target Weight (kg)</label>
+                                {{ form.weight_goal }}
+                                {% if form.weight_goal.errors %}
+                                    <div class="text-danger fs-7">{{ form.weight_goal.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
